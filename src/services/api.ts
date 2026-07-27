@@ -70,14 +70,8 @@ export interface SystemsRequest {
 
 export const apiService = {
   // Equipment endpoints
-  async getEquipments(
-    country: Country,
-    filters?: EquipmentsRequest
-  ): Promise<Equipment[]> {
-    const response = await api.post<Equipment[]>(
-      `/api/stats/equipments/${country}`,
-      filters || {}
-    );
+  async getEquipments(country: Country, filters?: EquipmentsRequest): Promise<Equipment[]> {
+    const response = await api.post<Equipment[]>(`/api/stats/equipments/${country}`, filters || {});
     return response.data;
   },
 
@@ -85,44 +79,28 @@ export const apiService = {
     country?: Country;
     types?: EquipmentType[];
   }): Promise<AllEquipment[]> {
-    const response = await api.post<AllEquipment[]>(
-      '/api/stats/equipments',
-      filters || {}
-    );
+    const response = await api.post<AllEquipment[]>('/api/stats/equipments', filters || {});
     return response.data;
   },
 
   async getEquipmentTypes(): Promise<Array<{ type: string }>> {
-    const response = await api.get<Array<{ type: string }>>(
-      '/api/stats/equipment-types'
-    );
+    const response = await api.get<Array<{ type: string }>>('/api/stats/equipment-types');
     return response.data;
   },
 
   // System endpoints
-  async getSystems(
-    country: Country,
-    filters?: SystemsRequest
-  ): Promise<System[]> {
-    const response = await api.post<System[]>(
-      `/api/stats/systems/${country}`,
-      filters || {}
-    );
+  async getSystems(country: Country, filters?: SystemsRequest): Promise<System[]> {
+    const response = await api.post<System[]>(`/api/stats/systems/${country}`, filters || {});
     return response.data;
   },
 
-  async getTotalSystems(filters?: {
-    country?: Country;
-    systems?: string[];
-  }): Promise<AllSystem[]> {
+  async getTotalSystems(filters?: { country?: Country; systems?: string[] }): Promise<AllSystem[]> {
     const response = await api.post<AllSystem[]>('/api/stats/systems', filters || {});
     return response.data;
   },
 
   async getSystemTypes(): Promise<Array<{ system: string }>> {
-    const response = await api.get<Array<{ system: string }>>(
-      '/api/stats/system-types'
-    );
+    const response = await api.get<Array<{ system: string }>>('/api/stats/system-types');
     return response.data;
   },
 

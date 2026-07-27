@@ -10,7 +10,6 @@ interface SidebarProps {
   onDataPointRemove?: (id: string) => void;
 }
 
-
 export default function Sidebar({
   onDataPointAdd,
   selectedDataPoints,
@@ -19,9 +18,7 @@ export default function Sidebar({
   const [equipmentTypes, setEquipmentTypes] = useState<string[]>([]);
   const [systemTypes, setSystemTypes] = useState<string[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<Country>('ukraine');
-  const [selectedCategory, setSelectedCategory] = useState<
-    'equipment' | 'system'
-  >('equipment');
+  const [selectedCategory, setSelectedCategory] = useState<'equipment' | 'system'>('equipment');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -34,8 +31,8 @@ export default function Sidebar({
         apiService.getEquipmentTypes(),
         apiService.getSystemTypes(),
       ]);
-      setEquipmentTypes(equipment.map((e) => e.type));
-      setSystemTypes(systems.map((s) => s.system));
+      setEquipmentTypes(equipment.map(e => e.type));
+      setSystemTypes(systems.map(s => s.system));
     } catch (error) {
       console.error('Failed to load types:', error);
     }
@@ -54,7 +51,7 @@ export default function Sidebar({
         const equipment = await apiService.getEquipments(selectedCountry, {
           types: [type],
         });
-        data = equipment.map((e) => ({
+        data = equipment.map(e => ({
           date: e.date,
           value: e[field as keyof typeof e] as number,
         }));
@@ -62,7 +59,7 @@ export default function Sidebar({
         const systems = await apiService.getSystems(selectedCountry, {
           systems: [type],
         });
-        data = systems.map((s) => ({
+        data = systems.map(s => ({
           date: s.date,
           value: s[field as keyof typeof s] === 'destroyed' ? 1 : 0,
         }));
@@ -89,8 +86,7 @@ export default function Sidebar({
   const systemFields = ['destroyed', 'abandoned', 'captured', 'damaged'];
 
   const types = selectedCategory === 'equipment' ? equipmentTypes : systemTypes;
-  const fields =
-    selectedCategory === 'equipment' ? equipmentFields : systemFields;
+  const fields = selectedCategory === 'equipment' ? equipmentFields : systemFields;
 
   return (
     <div className="w-80 bg-secondary border-r border-border flex flex-col">
@@ -147,17 +143,13 @@ export default function Sidebar({
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-2">
-        {types.map((type) => (
+        {types.map(type => (
           <div key={type} className="mb-4">
-            <div className="text-sm font-medium text-muted-foreground mb-2">
-              {type}
-            </div>
+            <div className="text-sm font-medium text-muted-foreground mb-2">{type}</div>
             <div className="space-y-1">
-              {fields.map((field) => {
+              {fields.map(field => {
                 const dataPointId = `${selectedCategory}-${type}-${field}`;
-                const isSelected = selectedDataPoints.some(
-                  (dp) => dp.id.startsWith(dataPointId)
-                );
+                const isSelected = selectedDataPoints.some(dp => dp.id.startsWith(dataPointId));
                 return (
                   <div key={field} className="flex items-center gap-2">
                     <button
@@ -177,7 +169,7 @@ export default function Sidebar({
                     {isSelected && onDataPointRemove && (
                       <button
                         onClick={() => {
-                          const toRemove = selectedDataPoints.find((dp) =>
+                          const toRemove = selectedDataPoints.find(dp =>
                             dp.id.startsWith(dataPointId)
                           );
                           if (toRemove) {

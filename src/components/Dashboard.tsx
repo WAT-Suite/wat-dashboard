@@ -7,11 +7,11 @@ function Dashboard() {
   const [selectedDataPoints, setSelectedDataPoints] = useState<DataPoint[]>([]);
 
   const handleDataPointAdd = (dataPoint: DataPoint) => {
-    setSelectedDataPoints((prev) => [...prev, dataPoint]);
+    setSelectedDataPoints(prev => [...prev, dataPoint]);
   };
 
   const handleDataPointRemove = (id: string) => {
-    setSelectedDataPoints((prev) => prev.filter((dp) => dp.id !== id));
+    setSelectedDataPoints(prev => prev.filter(dp => dp.id !== id));
   };
 
   return (
@@ -21,10 +21,7 @@ function Dashboard() {
         selectedDataPoints={selectedDataPoints}
         onDataPointRemove={handleDataPointRemove}
       />
-      <PlotArea
-        dataPoints={selectedDataPoints}
-        onDataPointRemove={handleDataPointRemove}
-      />
+      <PlotArea dataPoints={selectedDataPoints} onDataPointRemove={handleDataPointRemove} />
     </div>
   );
 }

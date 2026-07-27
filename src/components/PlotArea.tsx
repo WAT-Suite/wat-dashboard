@@ -16,14 +16,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import {
-  Settings,
-  Trash2,
-  TrendingUp,
-  BarChart3,
-  Activity,
-  ScatterChart as ScatterChartIcon,
-} from 'lucide-react';
+import { Settings, Trash2, BarChart3 } from 'lucide-react';
 import { DataPoint, PlotConfig, PlotType, AnalysisType } from '../types/plot';
 import {
   movingAverage,
@@ -34,6 +27,15 @@ import {
   percentageChange,
 } from '../utils/analysis';
 import clsx from 'clsx';
+
+/**
+ * One row of chart data: a date, plus one numeric series per plotted data
+ * point, keyed by the data point's id.
+ */
+interface ChartRow {
+  date: string;
+  [series: string]: number | string;
+}
 
 interface PlotAreaProps {
   dataPoints: DataPoint[];
@@ -53,18 +55,17 @@ function PlotCard({
 }) {
   const [showSettings, setShowSettings] = useState(false);
 
-  const selectedData = dataPoints.filter((dp) =>
-    config.dataKeys.includes(dp.id)
-  );
+  const selectedData = dataPoints.filter(dp => config.dataKeys.includes(dp.id));
 
   const processData = () => {
     if (selectedData.length === 0) return [];
 
-    // Combine all data points by date
-    const dateMap = new Map<string, Record<string, number>>();
+    // Combine all data points by date. Each row is a date plus one numeric
+    // series per selected data point, keyed by its id.
+    const dateMap = new Map<string, ChartRow>();
 
-    selectedData.forEach((dp) => {
-      dp.data.forEach((point) => {
+    selectedData.forEach(dp => {
+      dp.data.forEach(point => {
         if (!dateMap.has(point.date)) {
           dateMap.set(point.date, { date: point.date });
         }
@@ -78,11 +79,11 @@ function PlotCard({
 
     // Apply analysis
     if (config.analysis !== 'none') {
-      config.dataKeys.forEach((key) => {
-        const dataPoint = selectedData.find((dp) => dp.id === key);
+      config.dataKeys.forEach(key => {
+        const dataPoint = selectedData.find(dp => dp.id === key);
         if (!dataPoint) return;
 
-        const data = dataPoint.data.map((p) => ({
+        const data = dataPoint.data.map(p => ({
           date: p.date,
           value: p.value,
         }));
@@ -90,10 +91,7 @@ function PlotCard({
         let analyzed: Array<{ date: string; value: number }> = [];
         switch (config.analysis) {
           case 'movingAverage':
-            analyzed = movingAverage(
-              data,
-              config.analysisWindow || 7
-            );
+            analyzed = movingAverage(data, config.analysisWindow || 7);
             break;
           case 'derivative':
             analyzed = derivative(data);
@@ -113,10 +111,8 @@ function PlotCard({
         }
 
         // Merge analyzed data back
-        const analyzedMap = new Map(
-          analyzed.map((p) => [p.date, p.value])
-        );
-        processed = processed.map((p) => ({
+        const analyzedMap = new Map(analyzed.map(p => [p.date, p.value]));
+        processed = processed.map(p => ({
           ...p,
           [key]: analyzedMap.get(p.date) ?? p[key],
         }));
@@ -157,7 +153,7 @@ function PlotCard({
                 type="monotone"
                 dataKey={key}
                 stroke={colors[idx % colors.length]}
-                name={selectedData.find((dp) => dp.id === key)?.label || key}
+                name={selectedData.find(dp => dp.id === key)?.label || key}
               />
             ))}
           </LineChart>
@@ -175,7 +171,7 @@ function PlotCard({
                 key={key}
                 dataKey={key}
                 fill={colors[idx % colors.length]}
-                name={selectedData.find((dp) => dp.id === key)?.label || key}
+                name={selectedData.find(dp => dp.id === key)?.label || key}
               />
             ))}
           </BarChart>
@@ -196,7 +192,7 @@ function PlotCard({
                 stroke={colors[idx % colors.length]}
                 fill={colors[idx % colors.length]}
                 fillOpacity={0.6}
-                name={selectedData.find((dp) => dp.id === key)?.label || key}
+                name={selectedData.find(dp => dp.id === key)?.label || key}
               />
             ))}
           </AreaChart>
@@ -214,7 +210,7 @@ function PlotCard({
                 key={key}
                 dataKey={key}
                 fill={colors[idx % colors.length]}
-                name={selectedData.find((dp) => dp.id === key)?.label || key}
+                name={selectedData.find(dp => dp.id === key)?.label || key}
               />
             ))}
           </ScatterChart>
@@ -247,32 +243,28 @@ function PlotCard({
           <div>
             <label className="text-sm font-medium mb-2 block">Plot Type</label>
             <div className="flex gap-2">
-              {(['line', 'bar', 'area', 'scatter'] as PlotType[]).map(
-                (type) => (
-                  <button
-                    key={type}
-                    onClick={() => onConfigChange({ ...config, type })}
-                    className={clsx(
-                      'px-3 py-2 rounded-md text-sm transition-colors',
-                      config.type === type
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-background hover:bg-accent'
-                    )}
-                  >
-                    {type}
-                  </button>
-                )
-              )}
+              {(['line', 'bar', 'area', 'scatter'] as PlotType[]).map(type => (
+                <button
+                  key={type}
+                  onClick={() => onConfigChange({ ...config, type })}
+                  className={clsx(
+                    'px-3 py-2 rounded-md text-sm transition-colors',
+                    config.type === type
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-background hover:bg-accent'
+                  )}
+                >
+                  {type}
+                </button>
+              ))}
             </div>
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-2 block">
-              Analysis Type
-            </label>
+            <label className="text-sm font-medium mb-2 block">Analysis Type</label>
             <select
               value={config.analysis}
-              onChange={(e) =>
+              onChange={e =>
                 onConfigChange({
                   ...config,
                   analysis: e.target.value as AnalysisType,
@@ -298,7 +290,7 @@ function PlotCard({
               <input
                 type="number"
                 value={config.analysisWindow || 7}
-                onChange={(e) =>
+                onChange={e =>
                   onConfigChange({
                     ...config,
                     analysisWindow: parseInt(e.target.value) || 7,
@@ -311,11 +303,9 @@ function PlotCard({
           )}
 
           <div>
-            <label className="text-sm font-medium mb-2 block">
-              Data Points
-            </label>
+            <label className="text-sm font-medium mb-2 block">Data Points</label>
             <div className="space-y-2">
-              {selectedData.map((dp) => (
+              {selectedData.map(dp => (
                 <div
                   key={dp.id}
                   className="flex items-center justify-between p-2 bg-background rounded"
@@ -325,7 +315,7 @@ function PlotCard({
                     onClick={() =>
                       onConfigChange({
                         ...config,
-                        dataKeys: config.dataKeys.filter((k) => k !== dp.id),
+                        dataKeys: config.dataKeys.filter(k => k !== dp.id),
                       })
                     }
                     className="text-destructive hover:text-destructive/80"
@@ -354,10 +344,7 @@ function PlotCard({
   );
 }
 
-export default function PlotArea({
-  dataPoints,
-  onDataPointRemove,
-}: PlotAreaProps) {
+export default function PlotArea({ dataPoints, onDataPointRemove }: PlotAreaProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: 'plot-area',
   });
@@ -365,17 +352,14 @@ export default function PlotArea({
   const [plots, setPlots] = useState<PlotConfig[]>([]);
 
   useEffect(() => {
-    const handleDragEnd = (event: DragEvent) => {
-      // This will be handled by the DndContext in App.tsx
-    };
-
-    // Listen for custom drop event
+    // Drag end is handled by the DndContext in App.tsx, which re-dispatches
+    // drops as the 'data-point-dropped' event below.
     const handleCustomDrop = (event: CustomEvent) => {
       const dataPoint = event.detail as DataPoint;
       if (!dataPoint) return;
 
       // Check if this data point is already in a plot
-      const existingPlot = plots.find((p) => p.dataKeys.includes(dataPoint.id));
+      const existingPlot = plots.find(p => p.dataKeys.includes(dataPoint.id));
       if (existingPlot) {
         // Add to existing plot if not already there
         return;
@@ -390,7 +374,7 @@ export default function PlotArea({
         xAxisKey: 'date',
       };
 
-      setPlots((prev) => [...prev, newPlot]);
+      setPlots(prev => [...prev, newPlot]);
     };
 
     window.addEventListener('data-point-dropped', handleCustomDrop as EventListener);
@@ -400,13 +384,18 @@ export default function PlotArea({
   }, [plots]);
 
   const handlePlotConfigChange = (updatedConfig: PlotConfig) => {
-    setPlots(
-      plots.map((p) => (p.id === updatedConfig.id ? updatedConfig : p))
-    );
+    setPlots(plots.map(p => (p.id === updatedConfig.id ? updatedConfig : p)));
   };
 
   const handlePlotRemove = (plotId: string) => {
-    setPlots(plots.filter((p) => p.id !== plotId));
+    // Release the plot's data points too, or the sidebar keeps showing them as
+    // selected after their only plot is gone. A data point belongs to at most
+    // one plot - handleCustomDrop refuses to add one that is already plotted -
+    // so nothing else can still be using these.
+    const removed = plots.find(p => p.id === plotId);
+    removed?.dataKeys.forEach(key => onDataPointRemove(key));
+
+    setPlots(plots.filter(p => p.id !== plotId));
   };
 
   return (
@@ -420,23 +409,18 @@ export default function PlotArea({
 
       <div
         ref={setNodeRef}
-        className={clsx(
-          'flex-1 overflow-y-auto p-4 transition-colors',
-          isOver && 'bg-accent/50'
-        )}
+        className={clsx('flex-1 overflow-y-auto p-4 transition-colors', isOver && 'bg-accent/50')}
       >
         {plots.length === 0 ? (
           <div className="flex items-center justify-center h-full border-2 border-dashed border-border rounded-lg">
             <div className="text-center">
               <BarChart3 className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
-                Drop data points here to create plots
-              </p>
+              <p className="text-muted-foreground">Drop data points here to create plots</p>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            {plots.map((plot) => (
+            {plots.map(plot => (
               <PlotCard
                 key={plot.id}
                 config={plot}

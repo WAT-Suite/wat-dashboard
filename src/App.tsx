@@ -8,9 +8,7 @@ function App() {
     if (over && over.id === 'plot-area' && active.data.current) {
       const dataPoint = active.data.current as DataPoint;
       // Dispatch custom event for PlotArea to handle
-      window.dispatchEvent(
-        new CustomEvent('data-point-dropped', { detail: dataPoint })
-      );
+      window.dispatchEvent(new CustomEvent('data-point-dropped', { detail: dataPoint }));
     }
   };
 

@@ -10,10 +10,7 @@ export interface DataPoint {
 /**
  * Calculate moving average
  */
-export function movingAverage(
-  data: DataPoint[],
-  window: number
-): DataPoint[] {
+export function movingAverage(data: DataPoint[], window: number): DataPoint[] {
   if (data.length === 0 || window <= 0) return [];
 
   const result: DataPoint[] = [];
@@ -68,9 +65,7 @@ export function variance(data: DataPoint[], window?: number): DataPoint[] {
     const start = Math.max(0, i - windowSize + 1);
     const slice = data.slice(start, i + 1);
     const mean = slice.reduce((acc, p) => acc + p.value, 0) / slice.length;
-    const variance =
-      slice.reduce((acc, p) => acc + Math.pow(p.value - mean, 2), 0) /
-      slice.length;
+    const variance = slice.reduce((acc, p) => acc + Math.pow(p.value - mean, 2), 0) / slice.length;
 
     result.push({
       date: data[i].date,
@@ -83,12 +78,9 @@ export function variance(data: DataPoint[], window?: number): DataPoint[] {
 /**
  * Calculate standard deviation
  */
-export function standardDeviation(
-  data: DataPoint[],
-  window?: number
-): DataPoint[] {
+export function standardDeviation(data: DataPoint[], window?: number): DataPoint[] {
   const varData = variance(data, window);
-  return varData.map((point) => ({
+  return varData.map(point => ({
     date: point.date,
     value: Math.sqrt(point.value),
   }));
@@ -99,7 +91,7 @@ export function standardDeviation(
  */
 export function cumulativeSum(data: DataPoint[]): DataPoint[] {
   let sum = 0;
-  return data.map((point) => {
+  return data.map(point => {
     sum += point.value;
     return {
       date: point.date,
