@@ -4,12 +4,45 @@ Modern, interactive data dashboard for visualizing war equipment and systems dat
 
 ## Features
 
+- 📈 **Real history**: Chart the daily series back to 2022-02-24, alongside
+  Oryx-derived equipment and system data
 - 📊 **Interactive Plots**: Create and customize plots with drag-and-drop data points
 - 📈 **Multiple Chart Types**: Line, Bar, Area, and Scatter charts
 - 🔬 **Technical Analysis**: Moving average, derivative, variance, standard deviation, cumulative sum, and percentage change
 - 🎨 **Modern UI**: Minimal, clean design with TailwindCSS
 - 🔄 **Real-time Data**: Fetches data from the War Track Dashboard API
 - 📱 **Responsive**: Works on desktop and tablet devices
+
+## Data sources
+
+The sidebar offers three datasets, and the distinction matters when reading a
+chart:
+
+| Tab | Source | Grain | History |
+| --- | --- | --- | --- |
+| Equipment | Oryx | daily totals per category (`Tanks`) | dates the API has scraped |
+| Systems | Oryx | count of documented losses per model (`T-62M`) per day | dates the API has scraped |
+| Historical | maintained spreadsheet | one series per metric | **back to 2022-02-24** |
+
+Oryx publishes a running snapshot with no per-loss date, so equipment and system
+series only cover days the API has been running. For long-run trends, use the
+Historical tab.
+
+Metrics that belong to no single side — the RU/UA ratio and the UNHCR refugee
+figures — are served under country `all`, and the dashboard requests them that
+way regardless of which side is selected.
+
+## API client
+
+All API access goes through [`@wat-suite/watts`](https://github.com/WAT-Suite/watts),
+the suite's published TypeScript client. `src/services/api.ts` is a thin domain
+layer over it — request shapes and response types are not redeclared here, so
+the dashboard cannot drift from the published contract.
+
+> **Note:** `@wat-suite/watts@^0.3.0` must be published to npm before
+> `npm ci` will work. Until then the lockfile has no entry for it and the
+> install step fails as out of sync. Once it is published, run `npm install`
+> and commit the refreshed `package-lock.json`.
 
 ## Tech Stack
 
@@ -109,6 +142,9 @@ docker run -p 3000:80 wat-dashboard
 ## Code Quality
 
 ```bash
+# Run tests
+npm run test
+
 # Lint code
 npm run lint
 
